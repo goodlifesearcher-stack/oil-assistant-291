@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101b2a"><title>Oil Assistant 29</title>
+<style>
+:root{--bg:#0c1420;--panel:#152235;--panel2:#1b2c43;--line:#2b405b;--txt:#edf4fc;--muted:#9fb0c5;--blue:#3185e8;--green:#24ad78;--red:#d85b61;--amber:#d79a36}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--txt);font:15px system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{padding:17px 16px 12px;background:#101b2a;position:sticky;top:0;z-index:5;border-bottom:1px solid var(--line)}
+h1{font-size:20px;margin:0}header small{color:var(--muted)}
+nav{display:flex;overflow:auto;gap:7px;padding:10px;background:#101b2a;position:sticky;top:61px;z-index:5}
+nav button{white-space:nowrap;background:var(--panel2);color:var(--txt);border:1px solid var(--line);padding:9px 12px;border-radius:10px}
+nav button.active{background:var(--blue);border-color:var(--blue)}
+main{padding:13px;max-width:850px;margin:auto}.tab{display:none}.tab.active{display:block}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-bottom:12px}
+h2{font-size:17px;margin:0 0 12px}h3{font-size:15px;margin:0 0 9px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+input,select{width:100%;padding:11px 10px;border:1px solid var(--line);border-radius:9px;background:#0e1928;color:var(--txt);font-size:16px;min-width:0}
+button{cursor:pointer}.action{width:100%;padding:13px;border:0;border-radius:10px;background:var(--green);color:white;font-weight:800;font-size:16px;margin-top:10px}.secondary{background:var(--blue)}.danger{background:var(--red)}
+.muted{color:var(--muted)}.stat{font-size:21px;font-weight:800}.stat small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+.rowline{display:flex;justify-content:space-between;gap:8px;padding:9px 0;border-bottom:1px solid var(--line)}.rowline:last-child{border:0}
+.pill{font-size:12px;color:#c8d8ec;background:#233a56;padding:4px 8px;border-radius:20px}
+table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:8px 5px;border-bottom:1px solid var(--line);text-align:right}td:first-child,th:first-child{text-align:left}
+.notice{padding:10px;border-radius:9px;background:#382d1b;color:#f3d49a;font-size:13px;margin:8px 0}
+.log{padding:10px 0;border-bottom:1px solid var(--line);font-size:13px}.log strong{display:block;font-size:14px}.two{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+@media(max-width:430px){.grid3{grid-template-columns:repeat(2,minmax(0,1fr))}.stat{font-size:18px}}
+</style></head>
+<body>
+<header><h1>Oil Assistant 29</h1><small>Учёт производства дизельного топлива зимнего</small></header>
+<nav id="nav">
+<button class="active" data-tab="ops">Операции</button><button data-tab="tanks">Резервуары</button><button data-tab="dte">ДТЕ</button><button data-tab="rt">РТ</button><button data-tab="finished">Готовая продукция</button><button data-tab="calc">Калькулятор</button><button data-tab="history">История</button>
+</nav>
+<main>
+<section id="ops" class="tab active">
+<div class="card"><h2>Производство ДТЗ в резервуаре №29</h2>
+<div class="grid">
+<div><label>Количество ДТЕ, т</label><input id="prodDte" type="number" min="0" step="0.001" value="0"></div>
+<div><label>Источник ДТЕ</label><select id="srcDte"></select></div>
+<div><label>Количество РТ, т</label><input id="prodRt" type="number" min="0" step="0.001" value="0"></div>
+<div><label>Источник РТ</label><select id="srcRt"></select></div>
+<div><label>Присадка, кг</label><input id="prodAdd" type="number" min="0" step="0.1" value="0"></div>
+<div><label>Плотность готового ДТЗ, кг/л</label><input id="prodDensity" type="number" min="0.1" step="0.001" value="0.830"></div>
+</div><div id="prodPreview" class="notice">Укажите компоненты производства.</div><button class="action" id="produce">ПОГНАЛИ</button></div>
+<div class="card"><h2>Перекачка готового ДТЗ</h2><div class="grid">
+<div><label>Из резервуара</label><select id="transferFrom"></select></div><div><label>В резервуар</label><select id="transferTo"></select></div>
+<div><label>Количество, т</label><input id="transferQty" type="number" min="0" step="0.001"></div></div><button class="action secondary" id="transfer">ПЕРЕКАЧАТЬ</button></div>
+<div class="card"><h2>Отгрузка готового ДТЗ</h2><div class="grid">
+<div><label>Из резервуара</label><select id="shipFrom"></select></div><div><label>Транспорт</label><select id="shipType"><option>Автомобиль</option><option>Вагон</option></select></div>
+<div><label>Количество, т</label><input id="shipQty" type="number" min="0" step="0.001"></div></div><button class="action secondary" id="ship">ОТГРУЗИТЬ</button></div>
+</section>
+<section id="tanks" class="tab">
+<div class="card"><h2>Поступление / корректировка сырья</h2><div class="grid">
+<div><label>Резервуар</label><select id="receiptTank"></select></div><div><label>Количество, т</label><input id="receiptQty" type="number" min="0" step="0.001"></div>
+<div><label>Плотность, кг/л</label><input id="receiptDensity" type="number" min="0.1" step="0.001" value="0.835"></div>
+<div><label>Вместимость, м³</label><input id="capacity" type="number" min="1" step="1" value="60"></div>
+</div><button class="action" id="receipt">ЗАПИСАТЬ ПОСТУПЛЕНИЕ</button></div>
+<div class="card"><h2>Остатки по резервуарам</h2><div id="tankTable"></div></div>
+<div class="card"><h2>Фактический замер (метршток)</h2><div class="grid"><div><label>Резервуар</label><select id="dipTank"></select></div><div><label>Фактический остаток, т</label><input id="dipQty" type="number" min="0" step="0.001"></div></div><button class="action secondary" id="dip">СОХРАНИТЬ ЗАМЕР</button><p class="muted">Замер фиксируется отдельно и не меняет учётный остаток.</p></div>
+</section>
+<section id="dte" class="tab"><div class="card"><h2>ДТЕ — остатки</h2><div id="dteSummary"></div></div></section>
+<section id="rt" class="tab"><div class="card"><h2>РТ — остатки</h2><div id="rtSummary"></div></div></section>
+<section id="finished" class="tab"><div class="card"><h2>Готовая продукция — резервуары №29–33</h2><div id="finSummary"></div></div></section>
+<section id="calc" class="tab">
+<div class="card"><h2>Расчёт рецептуры</h2><div class="grid">
+<div><label>Целевая масса ДТЗ, т</label><input id="targetMass" type="number" min="0" step="0.001" value="45"></div>
+<div><label>Рассчитать по</label><select id="calcMode"><option value="total">Масса готового ДТЗ</option><option value="dte">Имеющемуся ДТЕ</option><option value="rt">Имеющемуся РТ</option></select></div>
+<div><label>ДТЕ, %</label><input id="pctDte" type="number" step="0.01" value="69.85"></div>
+<div><label>РТ, %</label><input id="pctRt" type="number" step="0.01" value="30"></div>
+<div><label>Присадка, %</label><input id="pctAdd" type="number" step="0.01" value="0.15"></div>
+<div><label>Плотность ДТЕ, кг/л</label><input id="densityDte" type="number" step="0.001" value="0.835"></div>
+<div><label>Плотность РТ, кг/л</label><input id="densityRt" type="number" step="0.001" value="0.835"></div>
+<div><label>Плотность ДТЗ, кг/л</label><input id="densityFin" type="number" step="0.001" value="0.830"></div>
+</div><button class="action secondary" id="calculate">РАССЧИТАТЬ</button><div id="calcResult" style="margin-top:12px"></div><button class="action" id="sendToProd">ПЕРЕНЕСТИ В ПРОИЗВОДСТВО</button></div>
+</section>
+<section id="history" class="tab"><div class="card"><h2>История операций</h2><button class="action secondary" id="csv">ЭКСПОРТ CSV</button><div id="historyList"></div></div></section>
+</main>
+<script>
+(()=>{
+'use strict';
+const $=id=>document.getElementById(id), fmt=n=>(Number(n)||0).toLocaleString('ru-RU',{maximumFractionDigits:3}), num=id=>Math.max(0,Number($(id).value)||0);
+const dteIds=Array.from({length:12},(_,i)=>i+3), rtIds=[1,2,45], finIds=[29,30,31,32,33], allIds=[...rtIds,...dteIds,...finIds];
+const blank=()=>({mass:0,density:0.835,capacity:60,factual:null});
+let state={tanks:{},history:[],recipe:{dte:69.85,rt:30,add:0.15},densityFin:0.830};
+allIds.forEach(id=>state.tanks[id]=blank());
+try{const saved=localStorage.getItem('oilassistant29_v1');if(saved){const parsed=JSON.parse(saved);if(parsed&&parsed.tanks&&parsed.history)state=parsed;}}catch(e){}
+const save=()=>{try{localStorage.setItem('oilassistant29_v1',JSON.stringify(state));}catch(e){alert('Не удалось сохранить данные на устройстве');}};
+const isDte=id=>dteIds.includes(Number(id)),isRt=id=>rtIds.includes(Number(id)),isFin=id=>finIds.includes(Number(id));
+const addLog=(type,desc,qty)=>{state.history.unshift({date:new Date().toLocaleString('ru-RU'),type,desc,qty});save();render();};
+const fill=(id,ids,includeEmpty=false)=>{$(id).innerHTML=(includeEmpty?'<option value="">Выберите</option>':'')+ids.map(x=>`<option value="${x}">Резервуар №${x}</option>`).join('');};
+fill('srcDte',dteIds);fill('srcRt',rtIds);fill('transferFrom',finIds);fill('transferTo',finIds.filter(x=>x!==29));fill('shipFrom',finIds);fill('receiptTank',[...rtIds,...dteIds]);fill('dipTank',allIds);
+function kgLiters(t,d){let kg=t*1000;return {kg,liters:kg/(d>0?d:0.835)}}
+function stockHtml(ids){let total=ids.reduce((s,id)=>s+state.tanks[id].mass,0);return `<div class="stat">${fmt(total)} т<small>Общий учётный остаток · ${fmt(total*1000)} кг</small></div>`+ids.map(id=>{let t=state.tanks[id],v=kgLiters(t.mass,t.density);return `<div class="rowline"><span>№${id}<br><small class="muted">${fmt(t.density)} кг/л · ${fmt(v.liters)} л</small></span><strong>${fmt(t.mass)} т</strong></div>`}).join('')}
+function render(){
+$('dteSummary').innerHTML=stockHtml(dteIds);$('rtSummary').innerHTML=stockHtml(rtIds);$('finSummary').innerHTML=stockHtml(finIds);
+$('tankTable').innerHTML='<table><tr><th>Резервуар</th><th>Тип</th><th>Учёт, т</th><th>Факт, т</th></tr>'+allIds.map(id=>{let t=state.tanks[id];return `<tr><td>№${id}</td><td>${isDte(id)?'ДТЕ':isRt(id)?'РТ':'ДТЗ'}</td><td>${fmt(t.mass)}</td><td>${t.factual===null?'—':fmt(t.factual)}</td></tr>`}).join('')+'</table>';
+$('historyList').innerHTML=state.history.length?state.history.map(x=>`<div class="log"><strong>${x.type} · ${fmt(x.qty)} т</strong>${x.desc}<div class="muted">${x.date}</div></div>`).join(''):'<p class="muted">Операций пока нет.</p>';
+const d= num('prodDte'),r=num('prodRt'),a=num('prodAdd'),density=num('prodDensity')||.830;
+$('prodPreview').textContent=`Масса компонентов: ${fmt(d+r+a/1000)} т · ориентировочный объём ДТЗ: ${fmt((d+r+a/1000)*1000/density)} л`;
+}
+function changeMass(id,delta){const t=state.tanks[id];if(!t||t.mass+delta < -1e-8)throw Error(`Недостаточно остатка в резервуаре №${id}`);if((t.mass+delta)*1000/(t.density>0?t.density:0.835)>t.capacity*1000)throw Error(`Превышена вместимость резервуара №${id} (${t.capacity} м³)`);t.mass=Math.max(0,t.mass+delta)}
+$('produce').onclick=()=>{try{let d=num('prodDte'),r=num('prodRt'),a=num('prodAdd'),di=Number($('srcDte').value),ri=Number($('srcRt').value),den=num('prodDensity')||.830;if(d+r+a<=0)throw Error('Укажите количество сырья и присадки');if(d>state.tanks[di].mass+1e-8)throw Error(`Недостаточно ДТЕ в резервуаре №${di}`);if(r>state.tanks[ri].mass+1e-8)throw Error(`Недостаточно РТ в резервуаре №${ri}`);let out=d+r+a/1000; if((state.tanks[29].mass+out)*1000/den>state.tanks[29].capacity*1000)throw Error('Недостаточно свободного места в резервуаре №29');changeMass(di,-d);changeMass(ri,-r);state.tanks[29].mass+=out;state.tanks[29].density=den;state.densityFin=den;addLog('Производство',`ДТЕ из №${di}: ${fmt(d)} т; РТ из №${ri}: ${fmt(r)} т; присадка: ${fmt(a)} кг → ДТЗ в №29`,out);alert('Производство записано.');}catch(e){alert(e.message)}};
+$('transfer').onclick=()=>{try{let from=Number($('transferFrom').value),to=Number($('transferTo').value),q=num('transferQty');if(!q||from===to)throw Error('Проверьте резервуары и количество');changeMass(from,-q);changeMass(to,q);state.tanks[to].density=state.tanks[from].density;addLog('Перекачка',`Из №${from} в №${to}`,q);$('transferQty').value='';}catch(e){alert(e.message)}};
+$('ship').onclick=()=>{try{let from=Number($('shipFrom').value),q=num('shipQty');if(!q)throw Error('Укажите количество');changeMass(from,-q);addLog('Отгрузка',`${$('shipType').value} из резервуара №${from}`,q);$('shipQty').value='';}catch(e){alert(e.message)}};
+$('receipt').onclick=()=>{try{let id=Number($('receiptTank').value),q=num('receiptQty'),den=Number($('receiptDensity').value),cap=Number($('capacity').value)||60;if(!q||den<=0)throw Error('Введите количество и корректную плотность');state.tanks[id].capacity=cap;if((state.tanks[id].mass+q)*1000/den>cap*1000)throw Error('Поступление превысит вместимость резервуара');state.tanks[id].mass+=q;state.tanks[id].density=den;addLog('Поступление',`Сырьё в резервуар №${id}`,q);$('receiptQty').value='';}catch(e){alert(e.message)}};
+$('dip').onclick=()=>{let id=Number($('dipTank').value),q=num('dipQty');state.tanks[id].factual=q;addLog('Фактический замер',`Метршток резервуара №${id}; учётный остаток не изменён`,q);$('dipQty').value='';};
+let lastCalc=null;
+$('calculate').onclick=()=>{let pd=num('pctDte'),pr=num('pctRt'),pa=num('pctAdd'),sum=pd+pr+pa;if(Math.abs(sum-100)>.001){alert('Сумма рецептуры должна быть 100%. Сейчас: '+fmt(sum)+'%');return}let mode=$('calcMode').value,target=num('targetMass');if(mode==='dte')target=target/(pd/100);if(mode==='rt')target=target/(pr/100);if(!target){alert('Введите массу для расчёта');return}let d=target*pd/100,r=target*pr/100,a=target*pa/100*1000,dd=Number($('densityDte').value)||.835,rd=Number($('densityRt').value)||.835,fd=Number($('densityFin').value)||.830;lastCalc={d,r,a,fd};$('calcResult').innerHTML=`<div class="rowline"><span>Готовый ДТЗ</span><strong>${fmt(target)} т · ${fmt(target*1000/fd)} л</strong></div><div class="rowline"><span>ДТЕ</span><strong>${fmt(d)} т · ${fmt(d*1000/dd)} л</strong></div><div class="rowline"><span>РТ</span><strong>${fmt(r)} т · ${fmt(r*1000/rd)} л</strong></div><div class="rowline"><span>Присадка</span><strong>${fmt(a)} кг</strong></div>`};
+$('sendToProd').onclick=()=>{if(!lastCalc){alert('Сначала выполните расчёт');return}$('prodDte').value=lastCalc.d.toFixed(3);$('prodRt').value=lastCalc.r.toFixed(3);$('prodAdd').value=lastCalc.a.toFixed(1);$('prodDensity').value=lastCalc.fd;document.querySelector('[data-tab="ops"]').click();};
+$('csv').onclick=()=>{let rows=[['Дата','Операция','Описание','Количество, т'],...state.history.map(x=>[x.date,x.type,x.desc,x.qty])];let csv=rows.map(r=>r.map(v=>'"'+String(v??'').replaceAll('"','""')+'"').join(';')).join('\r\n');let blob=new Blob(['\ufeff'+csv],{type:'text/csv;charset=utf-8'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='oil_assistant_29_history.csv';a.click();URL.revokeObjectURL(url)};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button,.tab').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.tab).classList.add('active')});
+['prodDte','prodRt','prodAdd','prodDensity'].forEach(id=>$(id).addEventListener('input',render));
+render();
+})();
+</script></body></html>
